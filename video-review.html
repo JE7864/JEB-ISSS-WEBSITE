@@ -47,21 +47,32 @@
       detail.textContent = "Please wait while we connect to the JEBG ISSS processing server.";
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 12000);
+      let unavailableReason = null;
       try {
         const response = await fetch(server + "/health", {
           cache: "no-store", credentials: "omit", signal: controller.signal
         });
-        if (response.ok && await response.text() === "ready") {
+        const state = (await response.text()).trim();
+        if (response.ok && state === "ready") {
           window.location.replace(server + "/");
           return;
+        }
+        if (response.status === 503) {
+          unavailableReason = {
+            stopping: "The processing server is shutting down.",
+            model_unavailable: "The processing server is reachable, but its helmet model is unavailable.",
+            access_unavailable: "The processing server is reachable, but public video review is unavailable.",
+            offline: "The processing server is reachable, but its readiness check did not pass."
+          }[state];
         }
       } catch {
         // A failed health request is handled by the status below.
       } finally {
         clearTimeout(timeout);
       }
-      title.textContent = "Video review server is offline";
-      detail.textContent = "Please try again in a few minutes or contact the JEBG ISSS administrator on WhatsApp.";
+      title.textContent = unavailableReason ? "Video review is temporarily unavailable" : "Video review server is offline";
+      detail.textContent = (unavailableReason ? unavailableReason + " " : "") +
+        "Please try again in a few minutes or contact the JEBG ISSS administrator on WhatsApp.";
       retry.disabled = false;
     }
 
