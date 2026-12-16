@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081724">
+  <title>Video Review | JEBG ISSS</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#081724;color:#edf5fb}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+    main{width:min(100%,520px);box-sizing:border-box;padding:clamp(24px,6vw,44px);border:1px solid #285065;border-radius:18px;background:#102535}
+    .brand{color:#5bdcec;font-weight:750;letter-spacing:.1em}
+    h1{font-size:clamp(25px,6vw,36px);line-height:1.15;margin:15px 0}
+    p{color:#b9cedb;line-height:1.65}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+    button,a{font:inherit}
+    button,.contact{border:1px solid #417364;border-radius:8px;background:#15764f;color:#fff;padding:11px 15px;font-weight:650;text-decoration:none;cursor:pointer}
+    button:disabled{opacity:.65;cursor:wait}
+    .contact{background:#102b32;color:#bdf4d6}
+    .back{display:inline-block;margin-top:24px;color:#9bd7e7}
+    :focus-visible{outline:2px solid #78e4f2;outline-offset:4px}
+  </style>
+</head>
+<body>
+  <main>
+    <span class="brand">JEBG ISSS</span>
+    <div role="status">
+      <h1 id="status-title">Checking video review availability</h1>
+      <p id="status-detail">Please wait while we connect to the JEBG ISSS processing server.</p>
+    </div>
+    <div class="actions">
+      <button id="retry" type="button">Check again</button>
+      <a class="contact" href="https://wa.me/918487098639" target="_blank" rel="noopener">WhatsApp admin · +91 84 8709 8639</a>
+    </div>
+    <a class="back" href="./">Back to JEBG ISSS</a>
+    <noscript><p>Enable JavaScript to check video review availability.</p></noscript>
+  </main>
+  <script>
+    const server = "https://jebg-isss.tailc04f80.ts.net:10000";
+    const retry = document.getElementById("retry");
+    const title = document.getElementById("status-title");
+    const detail = document.getElementById("status-detail");
+
+    async function checkServer() {
+      retry.disabled = true;
+      title.textContent = "Checking video review availability";
+      detail.textContent = "Please wait while we connect to the JEBG ISSS processing server.";
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(server + "/health", {
+          cache: "no-store", credentials: "omit", signal: controller.signal
+        });
+        if (response.ok && await response.text() === "ready") {
+          window.location.replace(server + "/");
+          return;
+        }
+      } catch {
+        // A failed health request is handled by the status below.
+      } finally {
+        clearTimeout(timeout);
+      }
+      title.textContent = "Video review server is offline";
+      detail.textContent = "Please try again in a few minutes or contact the JEBG ISSS administrator on WhatsApp.";
+      retry.disabled = false;
+    }
+
+    retry.addEventListener("click", checkServer);
+    checkServer();
+  </script>
+</body>
+</html>
